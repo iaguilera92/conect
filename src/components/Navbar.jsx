@@ -17,6 +17,7 @@ import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
 import { useLocation } from 'react-router-dom';
 import Tooltip from "@mui/material/Tooltip";
 import SettingsSuggestRoundedIcon from "@mui/icons-material/SettingsSuggestRounded";
+import LocationOnRoundedIcon from "@mui/icons-material/LocationOnRounded";
 
 const TikTokIcon = (props) => (
   <SvgIcon {...props} viewBox="0 0 24 24">
@@ -79,6 +80,7 @@ const SocialButton = ({ href, Icon, bgColor, hoverStyles }) => (
 const menuItems = [
   { name: "Inicio", icon: <Home /> }, //{ name: "Catalog", icon: <ViewCarouselIcon /> },
   { name: "Nosotros", icon: <GroupsIcon /> },
+  { name: "Ubicación", icon: <LocationOnRoundedIcon /> },
   { name: "Contacto", icon: <Mail /> },
 ];
 
@@ -106,6 +108,13 @@ function Navbar({ contactoRef, informationsRef, videoReady }) {
     setTitulo("Cobertura en todo Chile");
   }, [location.pathname]);
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const scrollToSectionWithOffset = (sectionId, offset = 160) => {
+    const element = document.getElementById(sectionId);
+    if (!element) return;
+
+    const y = element.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: Math.max(y, 0), behavior: "smooth" });
+  };
   const handleOpenPDF = () => isMobile ? window.open("/plataformasweb-pdf.pdf", "_blank") : setOpenPDF(true);
   const handleClosePDF = () => setOpenPDF(false);
 
@@ -127,19 +136,28 @@ function Navbar({ contactoRef, informationsRef, videoReady }) {
   const handleClick = (item) => {
     setOpen(false);
 
+    const goToNosotrosSection = (sectionId) => {
+      if (location.pathname === "/nosotros") {
+        scrollToSectionWithOffset(sectionId);
+        return;
+      }
+
+      navigate("/nosotros", { state: { scrollTo: sectionId } });
+    };
+
     const actions = {
       Contacto: () => {
         if (location.pathname === "/") {
-          contactoRef.current?.scrollIntoView({ behavior: "smooth" });
+          scrollToSectionWithOffset("contacto-form-section", 160);
         } else {
-          navigate("/", { state: { scrollTo: "contacto" } });
+          navigate("/", { state: { scrollTo: "contacto-form-section" } });
         }
       },
       Contact: () => {
         if (location.pathname === "/") {
-          contactoRef.current?.scrollIntoView({ behavior: "smooth" });
+          scrollToSectionWithOffset("contacto-form-section", 160);
         } else {
-          navigate("/", { state: { scrollTo: "contacto" } });
+          navigate("/", { state: { scrollTo: "contacto-form-section" } });
         }
       },
 
@@ -151,6 +169,7 @@ function Navbar({ contactoRef, informationsRef, videoReady }) {
       Catalogo: goToCatalogo,
       Nosotros: () => navigate("/nosotros"),
       "About Us": () => navigate("/nosotros"),
+      Ubicación: () => goToNosotrosSection("ubicacion-section"),
       Presentacion: handleOpenPDF,
     };
 
@@ -690,31 +709,21 @@ function Navbar({ contactoRef, informationsRef, videoReady }) {
                         flexShrink: 0,
                       }}
                     />
-                    <Box>
-                      <Typography
-                        fontSize="0.78rem"
-                        fontWeight={700}
-                        sx={{
-                          fontFamily: 'Poppins, sans-serif',
-                          letterSpacing: 0.5,
-                          textTransform: "uppercase",
-                          lineHeight: 1.15,
-                        }}
-                      >
-                        Bienvenidos a
-                      </Typography>
-                      <Typography
-                        fontSize="0.96rem"
-                        fontWeight={800}
-                        sx={{
-                          fontFamily: 'Poppins, sans-serif',
-                          letterSpacing: 0.4,
-                          lineHeight: 1.15,
-                        }}
-                      >
-                        Jconect
-                      </Typography>
-                    </Box>
+                  <Box>
+                    <Typography
+                      fontSize="0.78rem"
+                      fontWeight={800}
+                      sx={{
+                        fontFamily: 'Poppins, sans-serif',
+                        letterSpacing: 0.35,
+                        textTransform: "uppercase",
+                        lineHeight: 1.1,
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      Bienvenidos a Jconect
+                    </Typography>
+                  </Box>
                   </Box>
 
                   <Typography

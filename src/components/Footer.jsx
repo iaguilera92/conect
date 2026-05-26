@@ -5,7 +5,7 @@ import {
   Typography,
   SvgIcon,
 } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import InstagramIcon from "@mui/icons-material/Instagram";
 import CallRoundedIcon from "@mui/icons-material/CallRounded";
 import MailRoundedIcon from "@mui/icons-material/MailRounded";
@@ -87,6 +87,7 @@ const SocialButton = ({ href, Icon, label }) => (
 
 const Footer = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [version, setVersion] = useState("");
 
   useEffect(() => {
@@ -95,6 +96,27 @@ const Footer = () => {
       .then((data) => setVersion(data.version))
       .catch(() => {});
   }, []);
+
+  const scrollToId = (id) => {
+    const target = document.getElementById(id);
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return Boolean(target);
+  };
+
+  const goHomeAndScroll = (id, fallbackId) => {
+    const performScroll = () => {
+      if (scrollToId(id)) return;
+      if (fallbackId) scrollToId(fallbackId);
+    };
+
+    if (location.pathname === "/") {
+      performScroll();
+      return;
+    }
+
+    navigate("/");
+    window.setTimeout(performScroll, 500);
+  };
 
   return (
     <Box
@@ -228,9 +250,9 @@ const Footer = () => {
             </Typography>
 
             <Box sx={{ display: "grid", gap: 1.1, flex: 1 }}>
-              <FooterPill icon={CallRoundedIcon} title="Teléfono" text="+1 (561) 7975986" />
-              <FooterPill icon={MailRoundedIcon} title="Correo" text="anikaveintemilla@gmail.com" />
-              <FooterPill icon={LocationOnRoundedIcon} title="Ubicación" text="Santiago, Chile" />
+              <FooterPill icon={CallRoundedIcon} title="Teléfono" text="+56 9 63934443" />
+              <FooterPill icon={MailRoundedIcon} title="Correo" text="jconectelectricidad@gmail.com" />
+              <FooterPill icon={LocationOnRoundedIcon} title="Ubicación" text="Raihuen 7123, La Florida" />
             </Box>
           </Box>
 
@@ -267,8 +289,8 @@ const Footer = () => {
               {[
                 { label: "Ir a Administración", onClick: () => navigate("/administracion") },
                 { label: "Conócenos", onClick: () => navigate("/nosotros") },
-                { label: "Ver áreas de servicio", onClick: () => document.getElementById("category-features-section")?.scrollIntoView({ behavior: "smooth" }) },
-                { label: "Contacto", onClick: () => document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" }) },
+                { label: "Ver áreas de servicio", onClick: () => goHomeAndScroll("areas-servicio-section") },
+                { label: "Contacto", onClick: () => goHomeAndScroll("contacto-form-section", "informacion-section") },
               ].map((item) => (
                 <Box
                   key={item.label}

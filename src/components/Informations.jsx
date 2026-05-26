@@ -57,11 +57,12 @@ function Informations() {
   return (
     <Box
       className="informations-section"
+      id="informacion-section"
       sx={{
         position: "relative",
         zIndex: 10,
         backgroundColor: "#f9fbfd",
-        py: isMobile ? 8 : 3,
+        pb: isMobile ? 2.5 : 3,
         pt: { xs: 3, md: 2 },
         marginTop: "0",
         marginBottom: "-20px",
@@ -436,7 +437,7 @@ function Informations() {
           </Grid>
 
           {isDesktop && (
-            <Grid item xs={12} md={5} sx={{ display: "flex", justifyContent: "center", alignItems: "stretch" }}>
+            <Grid item xs={12} md={5} id="contacto-form-section" sx={{ display: "flex", justifyContent: "center", alignItems: "stretch" }}>
               <Box sx={{ width: "100%", maxWidth: 520, mx: "auto", height: "100%", display: "flex", flexDirection: "column" }}>
                 <Box sx={{ flex: 1, display: "flex" }}>
                   <ContactoForm setSnackbar={setSnackbar} fullHeight={true} variant="nav" title="Cotiza tu proyecto" messageRows={5} />

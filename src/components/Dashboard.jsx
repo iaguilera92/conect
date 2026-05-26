@@ -133,7 +133,7 @@ const Dashboard = () => {
     //CONTRATAR GOOGLE ANALYTICS
     const handleContactClick = (title) => {
         const mensaje = `¡Hola! Me interesa contratar ${encodeURIComponent(title)} ¿Me comentas?`;
-        window.open(`https://api.whatsapp.com/send?phone=56946873014&text=${mensaje}`, "_blank");
+        window.open(`https://api.whatsapp.com/send?phone=56963934443&text=${mensaje}`, "_blank");
     };
 
     //GUARDAR USUARIO EN SESIÓN

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import {
   Container,
   Typography,
@@ -28,10 +28,10 @@ function Contacto() {
       sx={{
         maxWidth: "none !important",
         marginLeft: 0,
-        // Sin padding-top (el usuario lo pidió explícito)
-        pt: 0,
+        // Sin padding-top (el usuario lo pidiÃ³ explÃ­cito)
+        pt: { xs: 2, sm: 0 },
         paddingTop: "0px !important",
-        pb: { xs: 2, sm: 3 },
+        pb: { xs: 3, sm: 3 },
         position: "relative",
         overflow: "hidden",
         background: "#ffffff",
@@ -42,7 +42,7 @@ function Contacto() {
           width: "100%",
           maxWidth: 520,
           mx: "auto",
-          mt: 0,
+          mt: { xs: 1, sm: 0 },
           px: { xs: 2, sm: 0 },
         }}
       >
@@ -88,3 +88,5 @@ function Contacto() {
 }
 
 export default Contacto;
+
+

@@ -1,7 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Box, Container, Typography, Grid, Card, CardContent } from "@mui/material";
 import { motion } from "framer-motion";
+import { useLocation } from "react-router-dom";
+import "leaflet/dist/leaflet.css";
 import BoltRoundedIcon from "@mui/icons-material/BoltRounded";
+import LocationOnRoundedIcon from "@mui/icons-material/LocationOnRounded";
 import FactoryRoundedIcon from "@mui/icons-material/FactoryRounded";
 import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import StorefrontRoundedIcon from "@mui/icons-material/StorefrontRounded";
@@ -9,6 +12,64 @@ import SettingsSuggestRoundedIcon from "@mui/icons-material/SettingsSuggestRound
 import ElectricBoltRoundedIcon from "@mui/icons-material/ElectricBoltRounded";
 import VerifiedRoundedIcon from "@mui/icons-material/VerifiedRounded";
 import HandshakeRoundedIcon from "@mui/icons-material/HandshakeRounded";
+import L from "leaflet";
+import { MapContainer, Marker, TileLayer, useMap, useMapEvent } from "react-leaflet";
+
+const mapCenter = [-33.55, -70.5667];
+const mapAddress = "Raihuen 7123, La Florida, Chile";
+
+const mapMarkerIcon = L.divIcon({
+  className: "jconect-map-marker",
+  html: `
+    <div style="position:relative;width:88px;height:88px;display:flex;align-items:center;justify-content:center;">
+      <div style="position:absolute;width:88px;height:88px;border-radius:999px;background:radial-gradient(circle, rgba(44,149,227,0.34) 0%, rgba(44,149,227,0.16) 38%, rgba(44,149,227,0.08) 58%, rgba(44,149,227,0) 74%);animation:jconectMarkerPulse 2.2s ease-in-out infinite;"></div>
+      <div style="position:absolute;width:58px;height:58px;border-radius:999px;background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(245,250,255,0.98));box-shadow:0 12px 24px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(44,149,227,0.14);display:flex;align-items:center;justify-content:center;">
+        <img src="/logo-oficial.png" alt="Jconect" style="width:48px;height:48px;object-fit:contain;display:block;" />
+      </div>
+    </div>
+  `,
+  iconSize: [88, 88],
+  iconAnchor: [44, 44],
+  popupAnchor: [0, -44],
+});
+
+const MapZoomController = ({ active }) => {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!active) return;
+
+    const first = window.setTimeout(() => {
+      map.invalidateSize();
+      map.setView(mapCenter, 13.2, {
+        animate: true,
+        duration: 1.1,
+      });
+    }, 120);
+
+    const second = window.setTimeout(() => {
+      map.flyTo(mapCenter, 16, {
+        duration: 2.8,
+        easeLinearity: 0.18,
+      });
+    }, 260);
+
+    return () => {
+      window.clearTimeout(first);
+      window.clearTimeout(second);
+    };
+  }, [active, map]);
+
+  return null;
+};
+
+const MapClickHandler = () => {
+  useMapEvent("click", () => {
+    window.open(`https://www.google.com/maps?q=${mapCenter[0]},${mapCenter[1]}`, "_blank");
+  });
+
+  return null;
+};
 
 const focusCards = [
   {
@@ -77,8 +138,47 @@ const staggerGroup = {
   },
 };
 function Nosotros() {
+  const location = useLocation();
+  const mapSectionRef = useRef(null);
+  const [shouldZoom, setShouldZoom] = useState(false);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  useEffect(() => {
+    const targetId = location.state?.scrollTo || (location.hash === "#ubicacion-section" ? "ubicacion-section" : null);
+    if (location.pathname !== "/nosotros" || !targetId) return undefined;
+
+    const timer = window.setTimeout(() => {
+      const element = document.getElementById(targetId);
+      if (!element) return;
+
+      const offset = 160;
+      const y = element.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top: Math.max(y, 0), behavior: "smooth" });
+    }, 120);
+
+    return () => window.clearTimeout(timer);
+  }, [location.pathname, location.state, location.hash]);
+
+  useEffect(() => {
+    const element = mapSectionRef.current;
+    if (!element) return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldZoom(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.62 }
+    );
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -123,20 +223,25 @@ function Nosotros() {
           viewport={{ once: true, amount: 0.35 }}
         >
           <Box
-              sx={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 44,
-                height: 44,
-                borderRadius: "999px",
-                background: "transparent",
-                mt: { xs: 0, md: 0.5 },
-                mb: { xs: 2, md: 1.1 },
-                transform: { xs: "none", md: "translateY(8px)" },
-              }}
+            component={motion.div}
+            initial={{ rotate: 0, scale: 0.92, opacity: 0 }}
+            animate={{ rotate: 1080, scale: 1, opacity: 1 }}
+            transition={{ duration: 1.1, ease: "easeInOut" }}
+            sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 48,
+              height: 48,
+              borderRadius: "999px",
+              background: "linear-gradient(180deg, rgba(255,255,255,0.98), rgba(247,251,255,0.96))",
+              boxShadow: "0 10px 22px rgba(15,27,40,0.14), inset 0 0 0 1px rgba(44,149,227,0.12)",
+              mt: { xs: 0, md: 0.5 },
+              mb: { xs: 2, md: 1.1 },
+              transform: { xs: "none", md: "translateY(8px)" },
+            }}
           >
-            <BoltRoundedIcon sx={{ color: "#2c95e3", fontSize: 18 }} />
+            <BoltRoundedIcon sx={{ color: "#2c95e3", fontSize: 22, filter: "drop-shadow(0 2px 4px rgba(44,149,227,0.22))" }} />
           </Box>
 
           <Typography
@@ -509,9 +614,222 @@ function Nosotros() {
             </Box>
           </Box>
         </Box>
+
+        <Box
+          component={motion.div}
+          sx={{
+            mt: { xs: 3, md: 4.2 },
+            borderRadius: 5,
+            overflow: "hidden",
+            background:
+              "linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(247,250,252,0.98) 100%)",
+            border: "1px solid rgba(15,27,40,0.08)",
+            boxShadow: "0 18px 38px rgba(0,0,0,0.10)",
+          }}
+          variants={revealUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.18 }}
+        >
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", md: "1.05fr 0.95fr" },
+            }}
+          >
+              <Box
+                ref={mapSectionRef}
+                id="ubicacion-section"
+                sx={{
+                  minHeight: { xs: 260, sm: 320, md: 420 },
+                  position: "relative",
+                  overflow: "hidden",
+                "& .leaflet-container": {
+                  width: "100%",
+                  height: "100%",
+                  minHeight: { xs: 260, sm: 320, md: 420 },
+                  background: "#dde7f2",
+                },
+              }}
+            >
+              <Box
+                component="style"
+                dangerouslySetInnerHTML={{
+                  __html: `
+                    @keyframes jconectMarkerPulse {
+                      0%, 100% { transform: scale(0.88); opacity: 0.55; }
+                      50% { transform: scale(1.12); opacity: 1; }
+                    }
+                  `,
+                }}
+              />
+
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: { xs: 12, md: 18 },
+                  left: { xs: 12, md: 18 },
+                  zIndex: 1000,
+                  background: "rgba(5, 12, 18, 0.60)",
+                  border: "1px solid rgba(255,255,255,0.18)",
+                  borderRadius: "18px",
+                  px: { xs: 1.7, md: 2.2 },
+                  py: { xs: 0.65, md: 0.85 },
+                  backdropFilter: "blur(10px)",
+                  boxShadow: "0 14px 28px rgba(0,0,0,0.18)",
+                  textAlign: "left",
+                  maxWidth: "calc(100% - 24px)",
+                }}
+              >
+                <Typography
+                  sx={{
+                    color: "#ffffff",
+                    fontFamily: "'Poppins', sans-serif",
+                    fontWeight: 900,
+                    fontSize: { xs: "1rem", md: "1.3rem" },
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    lineHeight: 1,
+                  }}
+                >
+                  Jconect
+                </Typography>
+                <Typography
+                  sx={{
+                    marginTop: "2px",
+                    color: "rgba(255,255,255,0.86)",
+                    fontSize: { xs: "0.6rem", md: "0.7rem" },
+                    fontWeight: 700,
+                    letterSpacing: "0.05em",
+                    lineHeight: 1.15,
+                  }}
+                >
+                  Raihuen 7123, La Florida, Chile
+                </Typography>
+              </Box>
+
+              <Box
+                sx={{
+                  position: "absolute",
+                  inset: 0,
+                  zIndex: 900,
+                  pointerEvents: "none",
+                  background:
+                    "linear-gradient(180deg, rgba(4,10,16,0.28) 0%, rgba(4,10,16,0.06) 18%, rgba(4,10,16,0) 36%, rgba(4,10,16,0) 64%, rgba(4,10,16,0.08) 82%, rgba(4,10,16,0.26) 100%)",
+                }}
+              />
+
+              <MapContainer
+                center={mapCenter}
+                zoom={12.2}
+                style={{ width: "100%", height: "100%" }}
+                scrollWheelZoom={false}
+                dragging={false}
+                touchZoom={false}
+                doubleClickZoom={false}
+                boxZoom={false}
+                keyboard={false}
+                zoomControl={false}
+                attributionControl={false}
+              >
+                <TileLayer
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                />
+                <Marker position={mapCenter} icon={mapMarkerIcon} />
+                <MapZoomController active={shouldZoom} />
+                <MapClickHandler />
+              </MapContainer>
+            </Box>
+
+            <Box
+              sx={{
+                p: { xs: 2.8, sm: 3.6, md: 4.5 },
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                gap: 2,
+              }}
+            >
+              <Box
+                sx={{
+                  width: 54,
+                  height: 54,
+                  borderRadius: "50%",
+                  display: "grid",
+                  placeItems: "center",
+                  background: "linear-gradient(135deg, #0f1b28 0%, #2c95e3 100%)",
+                  boxShadow: "0 12px 24px rgba(44,149,227,0.18)",
+                }}
+              >
+                <LocationOnRoundedIcon sx={{ color: "#fff", fontSize: 28 }} />
+              </Box>
+
+              <Box>
+                <Typography
+                  sx={{
+                    fontFamily: "'Poppins', sans-serif",
+                    fontWeight: 900,
+                    fontSize: { xs: "1.35rem", sm: "1.7rem", md: "2rem" },
+                    lineHeight: 1.12,
+                    color: "#0f1b28",
+                    mb: 1,
+                  }}
+                >
+                  Dónde estamos
+                </Typography>
+                <Typography sx={{ color: "#556575", lineHeight: 1.8, fontSize: { xs: "0.98rem", sm: "1.02rem" } }}>
+                  Raihuen 7123, La Florida, Chile. 
+                  Estamos ubicados para responder con cercanÃ­a a proyectos en hogares, retail e industria.
+                </Typography>
+              </Box>
+
+              <Box
+                sx={{
+                  display: "grid",
+                  gap: 1.2,
+                  gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" },
+                }}
+              >
+                <Box
+                  sx={{
+                    p: 1.6,
+                    borderRadius: 3,
+                    background: "rgba(15,27,40,0.04)",
+                    border: "1px solid rgba(15,27,40,0.08)",
+                  }}
+                >
+                  <Typography sx={{ fontWeight: 800, color: "#0f1b28", mb: 0.4 }}>
+                    Dirección
+                  </Typography>
+                  <Typography sx={{ color: "#556575", lineHeight: 1.6 }}>
+                    Raihuen 7123, La Florida, Chile
+                  </Typography>
+                </Box>
+
+                <Box
+                  sx={{
+                    p: 1.6,
+                    borderRadius: 3,
+                    background: "rgba(44,149,227,0.08)",
+                    border: "1px solid rgba(44,149,227,0.12)",
+                  }}
+                >
+                  <Typography sx={{ fontWeight: 800, color: "#0f1b28", mb: 0.4 }}>
+                    Atención
+                  </Typography>
+                  <Typography sx={{ color: "#556575", lineHeight: 1.6 }}>
+                    Soluciones eléctricas para hogares, retail e industria.
+                  </Typography>
+                </Box>
+              </Box>
+            </Box>
+          </Box>
+        </Box>
       </Container>
     </Box>
   );
 }
 
 export default Nosotros;
+

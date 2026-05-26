@@ -61,6 +61,7 @@ const itemVariants = {
 function Areas() {
   return (
     <Box
+      id="areas-servicio-section"
       sx={{
         position: "relative",
         zIndex: 0,
@@ -217,20 +218,20 @@ function Areas() {
                   variants={itemVariants}
                 >
                   <Box
-                    sx={{
-                      width: 52,
-                      height: 52,
-                      borderRadius: "50%",
-                      background: "linear-gradient(135deg, #122131 0%, #21384c 100%)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "#ffffff",
-                      boxShadow: "0 8px 18px rgba(0,0,0,0.14)",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Icon sx={{ fontSize: 27 }} />
+                  sx={{
+                    width: 52,
+                    height: 52,
+                    borderRadius: "50%",
+                    background: "linear-gradient(135deg, #0f1b28 0%, #2c95e3 100%)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#ffffff",
+                    boxShadow: "0 12px 24px rgba(44,149,227,0.18)",
+                    flexShrink: 0,
+                  }}
+                >
+                    <Icon sx={{ fontSize: 27, color: "#ffffff" }} />
                   </Box>
 
                   <Typography

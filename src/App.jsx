@@ -178,6 +178,18 @@ function App() {
     }
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (location.pathname !== "/" || !location.state?.scrollTo) return undefined;
+
+    const timer = window.setTimeout(() => {
+      if (location.state.scrollTo === "contacto-form-section" || location.state.scrollTo === "contacto") {
+        scrollToRef(contactoRef, 160);
+      }
+    }, 120);
+
+    return () => window.clearTimeout(timer);
+  }, [location.pathname, location.state]);
+
   // ? CARGANDO
   useEffect(() => {
 
@@ -232,12 +244,38 @@ function App() {
     };
   }, [showApp]);
 
-  // Notify components when the initial loader is gone.
+  // Notify components when the initial loader starts fading out.
   useEffect(() => {
     if (!showApp) return;
-    document.documentElement.dataset.appReady = "1";
+
+    const loaderDisabledRoutes = ["/dashboard", "/administracion", "/configurar-productos", "/configurar-trabajos"];
+    const hasLoader = !loaderDisabledRoutes.includes(location.pathname);
+    const html = document.documentElement;
+
+    if (hasLoader) {
+      html.dataset.loaderTransition = "1";
+      window.dispatchEvent(new Event("app:loader-fade-start"));
+    } else {
+      delete html.dataset.loaderTransition;
+    }
+
+    html.dataset.appReady = "1";
     window.dispatchEvent(new Event("app:ready"));
-  }, [showApp]);
+
+    if (!hasLoader) {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      delete html.dataset.loaderTransition;
+      window.dispatchEvent(new Event("app:loader-fade-end"));
+    }, 820);
+
+    return () => {
+      window.clearTimeout(timer);
+      delete html.dataset.loaderTransition;
+    };
+  }, [showApp, location.pathname]);
 
   return (
     <ThemeProvider theme={theme}>
@@ -314,7 +352,7 @@ function App() {
 
 
             <Suspense fallback={null}>
-              <Box ref={contactoRef}>
+              <Box ref={contactoRef} sx={{ mt: { xs: 2.2, sm: 0 } }}>
                 <Contacto />
               </Box>
             </Suspense>
@@ -331,7 +369,7 @@ function App() {
         {/* BotÃƒÆ’Ã‚Â³n WhatsApp */}
         {!isRouteFallbackVisible && !isKidsBookFullscreen && location.pathname !== "/administracion" && location.pathname !== "/dashboard" && location.pathname !== "/configurar-productos" && location.pathname !== "/configurar-trabajos" && (
           <Box sx={{ position: "fixed", bottom: "20px", right: "20px", zIndex: 100, transition: "bottom 0.3s ease", }}>
-            <IconButton onClick={() => { window.open("https://api.whatsapp.com/send?phone=15617975986", "_blank"); setHasInteracted(true); }} sx={{
+            <IconButton onClick={() => { window.open("https://api.whatsapp.com/send?phone=56963934443", "_blank"); setHasInteracted(true); }} sx={{
               width: 60, height: 60, backgroundColor: "#25d366", color: "#FFF", borderRadius: "50%", boxShadow: "2px 2px 3px #999", "&:hover": { backgroundColor: "#1ebe5d" }, zIndex: 101
             }}>
               <WhatsAppIcon sx={{ fontSize: 30 }} />

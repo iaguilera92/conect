@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import {
     TextField,
     Button,
@@ -18,6 +18,11 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 
 const MotionBox = motion.create(Box);
+
+const EMAILJS_SERVICE_ID = "service_ks9qr8p";
+const EMAILJS_TEMPLATE_ID = "template_jhm28xa";
+const EMAILJS_PUBLIC_KEY = "8ePLtvFCtctVKgtgO";
+const EMAILJS_DESTINATION_EMAIL = "jconectelectricidad@gmail.com";
 
 const ContactoForm = ({ setSnackbar, fullHeight = false, variant = "nav", title, messageRows = 3 }) => {
     const [name, setName] = useState("");
@@ -56,7 +61,7 @@ const ContactoForm = ({ setSnackbar, fullHeight = false, variant = "nav", title,
             nombre: name,
             telefono: phone,
             mensaje: message,
-            email: "aguileraignacio1992@gmail.com",
+            email: EMAILJS_DESTINATION_EMAIL,
         };
 
         if (enviarCopia && emailCopia.trim()) {
@@ -65,10 +70,10 @@ const ContactoForm = ({ setSnackbar, fullHeight = false, variant = "nav", title,
 
         emailjs
             .send(
-                "service_m14zwjc",
-                "template_btvbspa",
+                EMAILJS_SERVICE_ID,
+                EMAILJS_TEMPLATE_ID,
                 templateParams,
-                "JyLlgoS1y1Jk2BQRN"
+                EMAILJS_PUBLIC_KEY
             )
             .then(() => {
                 setSnackbar({
@@ -163,7 +168,7 @@ const ContactoForm = ({ setSnackbar, fullHeight = false, variant = "nav", title,
                             value={name}
                             onChange={(e) => {
                                 const input = e.target.value;
-                                const soloTexto = input.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, "");
+                                const soloTexto = input.replace(/[^a-zA-ZÃ¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘\s]/g, "");
                                 setName(soloTexto);
                             }}
                             error={Boolean(errors.name)}
@@ -472,7 +477,7 @@ const ContactoForm = ({ setSnackbar, fullHeight = false, variant = "nav", title,
                                         Escríbenos y te ayudamos a encontrar la mejor solución para tu proyecto.
                                     </Typography>
                                     <Button
-                                        href="tel:6002000202"
+                                        href="tel:+56963934443"
                                         size="small"
                                         variant="text"
                                         sx={{
@@ -551,7 +556,7 @@ const ContactoForm = ({ setSnackbar, fullHeight = false, variant = "nav", title,
                                         Escríbenos directamente por WhatsApp para resolver tus dudas.
                                     </Typography>
                                     <Button
-                                        href="https://api.whatsapp.com/send?phone=15617975986"
+                                        href="https://api.whatsapp.com/send?phone=56963934443"
                                         target="_blank"
                                         size="small"
                                         variant="text"
@@ -584,4 +589,5 @@ const ContactoForm = ({ setSnackbar, fullHeight = false, variant = "nav", title,
 };
 
 export default ContactoForm;
+
 

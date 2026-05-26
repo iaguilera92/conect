@@ -323,8 +323,8 @@ function Hero({ informationsRef, setVideoReady, onStartClick }) {
                   startDelay={0.2}
                   size={
                     phraseIndex === 0
-                      ? (isMobile ? "0.72rem !important" : "1.52rem !important")
-                      : (isMobile ? "0.8rem !important" : "1.62rem !important")
+                      ? (isMobile ? "0.9rem !important" : "1.52rem !important")
+                      : (isMobile ? "1rem !important" : "1.62rem !important")
                   }
                   color="#ffffff"
                   weight={700}
@@ -374,5 +374,6 @@ function Hero({ informationsRef, setVideoReady, onStartClick }) {
 }
 
 export default Hero;
+
 
 

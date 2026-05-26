@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Container, Typography, Box, useTheme, useMediaQuery } from "@mui/material";
 import { motion } from "framer-motion";
 
@@ -93,28 +93,73 @@ function Features() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [reveal, setReveal] = useState(false);
+  const loaderTransitionRef = useRef(false);
+  const revealTimerRef = useRef(null);
+  const openWhatsApp = (service) => {
+    const message = `Hola, me interesa cotizar ${service}.`;
+    const url = `https://wa.me/56963934443?text=${encodeURIComponent(message)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
 
   useEffect(() => {
     let done = false;
     const forceReveal = () => {
       if (done) return;
       done = true;
+      if (revealTimerRef.current) {
+        window.clearTimeout(revealTimerRef.current);
+        revealTimerRef.current = null;
+      }
       setReveal(true);
     };
 
-    const onReady = () => forceReveal();
-    window.addEventListener("app:ready", onReady);
+    const scheduleReveal = (delay) => {
+      if (revealTimerRef.current) {
+        window.clearTimeout(revealTimerRef.current);
+      }
 
-    if (document.documentElement.dataset.appReady === "1") {
+      revealTimerRef.current = window.setTimeout(() => {
+        forceReveal();
+      }, delay);
+    };
+
+    const onLoaderFadeStart = () => {
+      loaderTransitionRef.current = true;
+      scheduleReveal(isMobile ? 90 : 140);
+    };
+
+    const onReady = () => {
+      if (loaderTransitionRef.current || document.documentElement.dataset.loaderTransition === "1") return;
+      forceReveal();
+    };
+
+    const onLoaderFadeEnd = () => {
+      loaderTransitionRef.current = false;
+    };
+
+    window.addEventListener("app:loader-fade-start", onLoaderFadeStart);
+    window.addEventListener("app:ready", onReady);
+    window.addEventListener("app:loader-fade-end", onLoaderFadeEnd);
+
+    if (document.documentElement.dataset.loaderTransition === "1") {
+      loaderTransitionRef.current = true;
+      scheduleReveal(isMobile ? 90 : 140);
+    } else if (document.documentElement.dataset.appReady === "1") {
       forceReveal();
     }
 
     const fallback = setTimeout(forceReveal, 5000);
     return () => {
+      window.removeEventListener("app:loader-fade-start", onLoaderFadeStart);
       window.removeEventListener("app:ready", onReady);
+      window.removeEventListener("app:loader-fade-end", onLoaderFadeEnd);
       clearTimeout(fallback);
+      if (revealTimerRef.current) {
+        window.clearTimeout(revealTimerRef.current);
+        revealTimerRef.current = null;
+      }
     };
-  }, []);
+  }, [isMobile]);
 
   const gridVariants = {
     hidden: { opacity: 1 },
@@ -232,9 +277,20 @@ function Features() {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.25 }}
+                role="button"
+                tabIndex={0}
+                onClick={() => openWhatsApp(option.label)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openWhatsApp(option.label);
+                  }
+                }}
                 sx={{
                   width: "100%",
                   minWidth: 0,
+                  cursor: "pointer",
+                  outline: "none",
                 }}
               >
                 <Box
@@ -242,6 +298,9 @@ function Features() {
                     display: "flex",
                     flexDirection: "column",
                     transition: "transform 0.2s ease",
+                    "&:focus-visible": {
+                      transform: "translateY(-2px)",
+                    },
                     "&:hover": {
                       transform: "translateY(-2px)",
                     },

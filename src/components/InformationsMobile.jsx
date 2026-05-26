@@ -4,7 +4,7 @@ import Informations from "./Informations";
 
 function InformationsMobile(props) {
   return (
-    <Box sx={{ pb: { xs: 5, sm: 0 } }}>
+    <Box sx={{ pb: { xs: 1.2, sm: 0 } }}>
       <Informations {...props} />
     </Box>
   );
